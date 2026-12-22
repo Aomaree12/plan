@@ -63,7 +63,7 @@ h1{top:175px;font-size:36px}.sub{display:none}
 @media(min-width:1024px){body:not(.shut) .wrap{margin-left:286px}}
 @media(max-width:1023px){body:not(.shut) #scrim{display:block}}
 #ed input,#ed select,#ed button{font:inherit;padding:8px 10px;border:1px solid #cddde2;border-radius:10px;background:#fff;color:#173a5e}
-#ed{width:min(760px,96vw);height:auto;padding:16px;overflow:auto}#ed[open]{display:block}
+#ed{width:min(760px,96vw);height:fit-content;max-height:94vh;padding:16px;overflow:auto}#ed[open]{display:block}
 #ed>*{margin-bottom:10px}#rows div{display:grid;grid-template-columns:1fr 1.4fr auto;gap:6px;margin-bottom:6px}#rows input{min-width:0;width:100%}
 @media print{@page{size:1600px 1180px;margin:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact;box-shadow:none!important}#menuBtn,#side,#scrim,dialog{display:none!important}.wrap{overflow:visible;margin:0!important}#map{zoom:1!important}}
 /* ===== ตัวอักษรแบบ Action plan: หัวเรื่อง Taviraj · เนื้อหา Sarabun · ตัวเลข Cinzel ===== */
@@ -87,7 +87,7 @@ h1{font-size:40px}h2{text-wrap:balance;font-size:16px;line-height:1.4}
 .bar strong{font-size:1.1rem}.hint{font-size:.85rem}
 </style>
 </head>
-<body>
+<body class="shut">
 <button id="scrim" aria-label="ปิดเมนู" tabindex="-1"></button>
 <aside id="side" aria-label="เมนู"><button id="sideX" aria-label="ซ่อนเมนู" title="ซ่อนเมนู"><i class="bi bi-chevron-left"></i></button>
 <div class="sc"><div class="brand"><svg class="cn" viewBox="0 0 30 30" aria-hidden="true"><path d="M2 28V10a8 8 0 0 1 8-8h18M7 28V15a8 8 0 0 1 8-8h13M7 15c5 0 8-3 8-8M12 12c4 0 6 3 4 5s-5 0-4-2"/></svg><svg class="cn" viewBox="0 0 30 30" aria-hidden="true"><path d="M2 28V10a8 8 0 0 1 8-8h18M7 28V15a8 8 0 0 1 8-8h13M7 15c5 0 8-3 8-8M12 12c4 0 6 3 4 5s-5 0-4-2"/></svg><svg class="cn" viewBox="0 0 30 30" aria-hidden="true"><path d="M2 28V10a8 8 0 0 1 8-8h18M7 28V15a8 8 0 0 1 8-8h13M7 15c5 0 8-3 8-8M12 12c4 0 6 3 4 5s-5 0-4-2"/></svg><svg class="cn" viewBox="0 0 30 30" aria-hidden="true"><path d="M2 28V10a8 8 0 0 1 8-8h18M7 28V15a8 8 0 0 1 8-8h13M7 15c5 0 8-3 8-8M12 12c4 0 6 3 4 5s-5 0-4-2"/></svg><b>แผนพัฒนา</b><span>หน่วยไตเทียม</span></div>
@@ -100,7 +100,7 @@ h1{font-size:40px}h2{text-wrap:balance;font-size:16px;line-height:1.4}
 <dialog id="ed" aria-label="แก้ไขข้อมูล"><h2>แก้ไขข้อมูล</h2>
 <p><label>ปีงบประมาณ <input id="ey" inputmode="numeric" maxlength="4" size="6"></label></p>
 <select id="eg"></select><div id="rows"></div><button id="add">+ เพิ่มลิงก์</button>
-<p><input id="pin" type="password" placeholder="รหัสบันทึก"> <button id="save">บันทึกลงชีต</button> <button id="cancel">ปิด</button></p><p id="es" role="status"></p></dialog>
+<p><button id="save">บันทึกลงชีต</button> <button id="cancel">ปิด</button></p><p id="es" role="status"></p></dialog>
 <div class="wrap"><main id="map"><div class="hd"><button id="menuBtn" aria-label="เปิดหรือซ่อนเมนู" title="เปิดหรือซ่อนเมนู" aria-controls="side"><i class="bi bi-list"></i></button><h1>แผนพัฒนาหน่วยไตเทียม</h1></div><p class="sub">กดปุ่มระบบเพื่อดูตัวอย่าง</p></main></div>
 <dialog id="dlg" aria-labelledby="ttl">
 <div class="bar" id="bar"><strong id="ttl"></strong>
@@ -217,7 +217,7 @@ $('save').onclick=async()=>{
   if(!/^25\d\d$/.test(y)||out.some(r=>!r[2]||!/^https?:\/\//.test(r[3]))){$('es').textContent='ตรวจปี ชื่อ และลิงก์ (ต้องขึ้นต้นด้วย http) ให้ครบ';return}
   $('save').disabled=true;$('es').textContent='กำลังบันทึก…';
   try{
-    const r=await (await fetch(API,{method:'POST',body:JSON.stringify({pin:$('pin').value,year:y,rows:out})})).json();
+    const r=await (await fetch(API,{method:'POST',body:JSON.stringify({year:y,rows:out})})).json();
     $('es').textContent=r.ok?'บันทึกแล้ว':r.error;
     if(r.ok)await load(y);
   }catch(e){$('es').textContent='บันทึกไม่สำเร็จ ตรวจการ deploy Apps Script'}
@@ -226,12 +226,12 @@ $('save').onclick=async()=>{
 $('menuBtn').onclick=()=>{menu(document.body.classList.contains('shut'));if(!wide.matches)$('sideX').focus()};
 $('sideX').onclick=$('scrim').onclick=()=>{menu(false);$('menuBtn').focus()};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]'))tuck()});
-wide.onchange=()=>menu(wide.matches);
+wide.onchange=()=>menu(false);
 $('year').onchange=e=>load(e.target.value);
 $('pdf').onclick=()=>{tuck();setTimeout(()=>print(),200)};
 $('year').append(el('option',{value:year,textContent:year}));
 render();load(year);
-addEventListener('resize',fit);menu(wide.matches);
+addEventListener('resize',fit);menu(false);
 $('fr').onload=()=>{if($('fr').getAttribute('src')!=='about:blank')$('ld').hidden=true};
 $('x').onclick=()=>$('dlg').close();
 $('big').onclick=()=>{
